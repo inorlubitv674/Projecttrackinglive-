@@ -258,7 +258,8 @@ service cloud.firestore {
       allow get: if isSignedIn()
         && isValidId(boardId)
         && (
-          existing().ownerId == request.auth.uid
+          resource == null
+          || existing().ownerId == request.auth.uid
           || isBoardMember(boardId)
           || existing().linkAccess == 'open'
         );
@@ -332,7 +333,7 @@ service cloud.firestore {
           && incoming().updatedBy == request.auth.uid
           && incoming().createdAt == request.time
           && incoming().updatedAt == request.time
-          && isBoardMemberOrOwner(boardId);
+          && (isBoardMemberOrOwner(boardId) || isBoardOwnerAfter(boardId));
         allow update: if isVerified()
           && isValidId(boardId)
           && isValidId(taskId)

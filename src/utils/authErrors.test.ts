@@ -12,6 +12,12 @@ describe('getSignInErrorMessage', () => {
   it('explains an unauthorized domain with the fix', () => {
     const msg = getSignInErrorMessage('auth/unauthorized-domain');
     assert.ok(msg && msg.includes('localhost'));
+    const previewMsg = getSignInErrorMessage(
+      'auth/unauthorized-domain',
+      'syncboard.example.run.app'
+    );
+    assert.ok(previewMsg && previewMsg.includes('syncboard.example.run.app'));
+    assert.ok(previewMsg && previewMsg.includes('localhost'));
   });
 
   it('explains a blocked popup', () => {

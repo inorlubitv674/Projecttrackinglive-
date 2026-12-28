@@ -1,7 +1,7 @@
 import type { BoardTask } from '../types/board';
 import { PRIORITY_LABELS, STATUS_LABELS } from './boardLogic';
 
-export type BoardTheme = 'neon' | 'classic' | 'studio' | 'spatial';
+export type BoardTheme = 'neon' | 'neon-daylight' | 'classic' | 'studio' | 'spatial';
 
 export const THEME_STORAGE_KEY = 'syncboard.theme.v1';
 
@@ -22,6 +22,14 @@ export const BOARD_THEMES: ThemeOption[] = [
     swatchBg: '#040712',
     swatchCard: '#0c1328',
     swatchAccents: ['#00f0ff', '#e040fb', '#00ff9d'],
+  },
+  {
+    id: 'neon-daylight',
+    name: 'Neon Daylight',
+    description: 'Crisp sunlit canvas with soft cyan, violet, and emerald glow.',
+    swatchBg: '#eef6ff',
+    swatchCard: '#ffffff',
+    swatchAccents: ['#0891b2', '#c026d3', '#059669'],
   },
   {
     id: 'classic',
@@ -52,10 +60,23 @@ export const BOARD_THEMES: ThemeOption[] = [
 export function isValidBoardTheme(value: unknown): value is BoardTheme {
   return (
     value === 'neon' ||
+    value === 'neon-daylight' ||
     value === 'classic' ||
     value === 'studio' ||
     value === 'spatial'
   );
+}
+
+export function isDarkTheme(theme: BoardTheme): boolean {
+  return theme === 'neon' || theme === 'spatial';
+}
+
+export function toggleDayNightTheme(theme: BoardTheme): BoardTheme {
+  if (theme === 'neon') return 'neon-daylight';
+  if (theme === 'neon-daylight') return 'neon';
+  if (theme === 'spatial') return 'studio';
+  if (theme === 'studio') return 'spatial';
+  return 'neon';
 }
 
 export function readStoredTheme(): BoardTheme {
@@ -80,6 +101,18 @@ export function persistTheme(theme: BoardTheme): void {
 export function applyThemeToDocument(theme: BoardTheme): void {
   if (typeof document === 'undefined') return;
   document.documentElement.setAttribute('data-theme', theme);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    const color =
+      theme === 'neon'
+        ? '#040712'
+        : theme === 'spatial'
+          ? '#080e1b'
+          : theme === 'neon-daylight'
+            ? '#eef6ff'
+            : '#f8f9fb';
+    metaTheme.setAttribute('content', color);
+  }
 }
 
 export function formatTaskClipboardText(task: BoardTask): string {

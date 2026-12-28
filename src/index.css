@@ -100,54 +100,60 @@
     radial-gradient(880px 520px at 50% -10%, rgba(168, 85, 247, 0.15), transparent 62%),
     radial-gradient(800px 460px at 92% -4%, rgba(16, 185, 129, 0.13), transparent 60%);
   --rb-text-primary: #f1f5f9;
-  --rb-column-bg: rgba(15, 23, 42, 0.72);
-  --rb-column-border: rgba(148, 163, 184, 0.18);
+  --rb-column-bg: rgba(15, 23, 42, 0.9);
+  --rb-column-border: rgba(148, 163, 184, 0.2);
   --rb-column-shadow:
-    0 12px 32px -12px rgba(2, 6, 23, 0.78),
+    0 8px 20px -10px rgba(2, 6, 23, 0.72),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --rb-card-bg: rgba(20, 30, 52, 0.9);
+  --rb-card-bg: rgba(20, 30, 52, 0.95);
   --rb-card-shadow:
-    0 4px 12px -4px rgba(2, 6, 23, 0.72),
+    0 3px 10px -4px rgba(2, 6, 23, 0.68),
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
   --rb-card-hover-shadow:
-    0 8px 22px -6px rgba(2, 6, 23, 0.85),
-    0 0 22px -8px rgba(56, 189, 248, 0.45),
+    0 6px 16px -6px rgba(2, 6, 23, 0.82),
+    0 0 14px -6px rgba(56, 189, 248, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --rb-elevated-shadow:
-    0 24px 60px -12px rgba(2, 6, 23, 0.9),
-    0 0 0 1px rgba(148, 163, 184, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 18px 42px -12px rgba(2, 6, 23, 0.88),
+    0 0 0 1px rgba(148, 163, 184, 0.18);
   --rb-col-top-todo: linear-gradient(90deg, #38bdf8, #818cf8);
   --rb-col-top-ip: linear-gradient(90deg, #c084fc, #38bdf8);
   --rb-col-top-done: linear-gradient(90deg, #10b981, #34d399);
   --rb-col-top-height: 3px;
 }
 
-/* Global canvas ambient background */
+/* Global canvas ambient background on a dedicated fixed compositing layer
+   (avoids full-viewport software repaints caused by background-attachment: fixed) */
 .rb-app-shell {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--rb-canvas-bg);
+  color: var(--rb-text-primary);
+  transition: background-color 180ms ease, color 160ms ease;
+}
+
+.rb-app-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-color: var(--rb-canvas-bg);
   background-image: var(--rb-canvas-image);
-  background-attachment: fixed;
-  color: var(--rb-text-primary);
-  transition: background-color 220ms ease, color 180ms ease;
+  transform: translateZ(0);
 }
 
 /* Minimal 3D Column surface & top accent strip */
 .rb-column {
   position: relative;
   overflow: hidden;
+  contain: layout style;
   background: var(--rb-column-bg);
   border: 1px solid var(--rb-column-border);
   box-shadow: var(--rb-column-shadow);
   transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease;
-}
-
-[data-theme="spatial"] .rb-column {
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
 .rb-column::before {
@@ -196,15 +202,15 @@
     var(--rb-column-shadow);
 }
 
-/* Minimal 3D Task Card elevation & subtle lift */
+/* Minimal 3D Task Card elevation & subtle lift (GPU-only transform/opacity/border transitions) */
 .rb-card {
+  contain: layout style;
   background: var(--rb-card-bg);
   box-shadow: var(--rb-card-shadow);
   transition:
-    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 180ms ease,
-    border-color 160ms ease,
-    opacity 140ms ease;
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 120ms ease,
+    opacity 110ms ease;
 }
 
 .rb-card:hover {
@@ -271,10 +277,8 @@
    (cleanly adapts Tailwind slate/white surfaces without duplicating JSX)
    ============================================================ */
 [data-theme="spatial"] header {
-  background-color: rgba(10, 16, 31, 0.82);
-  border-bottom-color: rgba(148, 163, 184, 0.16);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background-color: #0a101f;
+  border-bottom-color: rgba(148, 163, 184, 0.2);
 }
 
 [data-theme="spatial"] .bg-white,
@@ -428,231 +432,194 @@
     linear-gradient(rgba(0, 240, 255, 0.035) 1px, transparent 1px),
     linear-gradient(90deg, rgba(0, 240, 255, 0.035) 1px, transparent 1px);
   --rb-text-primary: #f4f8ff;
-  --rb-column-bg: rgba(8, 13, 30, 0.8);
-  --rb-column-border: rgba(0, 240, 255, 0.34);
+  --rb-column-bg: rgba(8, 13, 30, 0.92);
+  --rb-column-border: rgba(0, 240, 255, 0.38);
   --rb-column-shadow:
-    0 0 24px -6px rgba(0, 240, 255, 0.28),
-    0 14px 36px -12px rgba(0, 0, 0, 0.88),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  --rb-card-bg: rgba(11, 18, 40, 0.92);
+    0 0 14px -6px rgba(0, 240, 255, 0.32),
+    0 10px 22px -12px rgba(0, 0, 0, 0.84),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --rb-card-bg: rgba(11, 18, 40, 0.96);
   --rb-card-shadow:
-    0 0 16px -6px rgba(0, 240, 255, 0.28),
-    0 6px 18px -6px rgba(0, 0, 0, 0.8),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    0 0 8px -4px rgba(0, 240, 255, 0.28),
+    0 4px 12px -6px rgba(0, 0, 0, 0.72);
   --rb-card-hover-shadow:
-    0 0 26px -4px rgba(0, 240, 255, 0.6),
-    0 0 46px -10px rgba(224, 64, 251, 0.32),
-    0 12px 28px -8px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    0 0 14px -3px rgba(0, 240, 255, 0.56),
+    0 8px 18px -8px rgba(0, 0, 0, 0.86);
   --rb-elevated-shadow:
-    0 0 38px -6px rgba(0, 240, 255, 0.38),
-    0 0 70px -18px rgba(224, 64, 251, 0.34),
-    0 24px 64px -12px rgba(0, 0, 0, 0.94),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    0 0 22px -6px rgba(0, 240, 255, 0.36),
+    0 18px 40px -12px rgba(0, 0, 0, 0.92);
   --rb-col-top-todo: linear-gradient(90deg, #00f0ff, #38bdf8, #818cf8);
   --rb-col-top-ip: linear-gradient(90deg, #e040fb, #a855f7, #00f0ff);
   --rb-col-top-done: linear-gradient(90deg, #00ff9d, #10b981, #00e5ff);
   --rb-col-top-height: 3px;
 }
 
-[data-theme="neon"] .rb-app-shell {
+[data-theme="neon"] .rb-app-shell::before {
   background-size: auto, auto, auto, auto, 44px 44px, 44px 44px;
 }
 
-/* Header & primary glowing accents */
+/* Header & primary glowing accents (opaque dark glass for zero scroll lag) */
 [data-theme="neon"] header {
-  background-color: rgba(5, 9, 24, 0.88);
-  border-bottom-color: rgba(0, 240, 255, 0.34);
+  background-color: #050918;
+  border-bottom-color: rgba(0, 240, 255, 0.36);
   box-shadow:
-    0 1px 0 rgba(0, 240, 255, 0.28),
-    0 8px 30px -10px rgba(0, 240, 255, 0.34);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+    0 1px 0 rgba(0, 240, 255, 0.24),
+    0 6px 18px -10px rgba(0, 240, 255, 0.3);
 }
 
 [data-theme="neon"] header button:first-child {
   color: #f8fafc;
-  text-shadow:
-    0 0 12px rgba(0, 240, 255, 0.72),
-    0 0 26px rgba(168, 85, 247, 0.45);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.65);
 }
 
 [data-theme="neon"] header nav button[aria-current="page"] {
   color: #e0faff;
-  text-shadow: 0 0 12px rgba(0, 240, 255, 0.75);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
 }
 
 [data-theme="neon"] header nav span[aria-hidden="true"] {
   background: linear-gradient(90deg, #00f0ff, #e040fb);
-  box-shadow:
-    0 0 10px rgba(0, 240, 255, 0.9),
-    0 0 20px rgba(224, 64, 251, 0.6);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
 }
 
-/* Neon glowing columns */
-[data-theme="neon"] .rb-column {
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
+/* Neon glowing columns (no backdrop-filter blur on scrolling columns) */
 [data-theme="neon"] .rb-column::before {
-  box-shadow:
-    0 0 14px rgba(0, 240, 255, 0.85),
-    0 0 28px rgba(0, 240, 255, 0.4);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
 }
 
 [data-theme="neon"] .rb-column-todo {
-  border-color: rgba(0, 240, 255, 0.46);
+  border-color: rgba(0, 240, 255, 0.48);
   box-shadow:
-    0 0 26px -6px rgba(0, 240, 255, 0.42),
-    0 0 6px -1px rgba(0, 240, 255, 0.24),
-    0 16px 38px -12px rgba(0, 0, 0, 0.88),
-    inset 0 1px 0 rgba(0, 240, 255, 0.25);
+    0 0 16px -6px rgba(0, 240, 255, 0.42),
+    0 10px 24px -12px rgba(0, 0, 0, 0.84),
+    inset 0 1px 0 rgba(0, 240, 255, 0.24);
 }
 
 [data-theme="neon"] .rb-column-todo::before {
-  box-shadow: 0 0 16px rgba(0, 240, 255, 0.95), 0 0 32px rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.85);
 }
 
 [data-theme="neon"] .rb-column-in_progress {
-  border-color: rgba(224, 64, 251, 0.52);
+  border-color: rgba(224, 64, 251, 0.54);
   box-shadow:
-    0 0 28px -6px rgba(224, 64, 251, 0.45),
-    0 0 8px -1px rgba(168, 85, 247, 0.26),
-    0 16px 38px -12px rgba(0, 0, 0, 0.88),
-    inset 0 1px 0 rgba(224, 64, 251, 0.28);
+    0 0 16px -6px rgba(224, 64, 251, 0.44),
+    0 10px 24px -12px rgba(0, 0, 0, 0.84),
+    inset 0 1px 0 rgba(224, 64, 251, 0.26);
 }
 
 [data-theme="neon"] .rb-column-in_progress::before {
-  box-shadow: 0 0 16px rgba(224, 64, 251, 0.95), 0 0 34px rgba(168, 85, 247, 0.6);
+  box-shadow: 0 0 12px rgba(224, 64, 251, 0.85);
 }
 
 [data-theme="neon"] .rb-column-done {
-  border-color: rgba(0, 255, 157, 0.46);
+  border-color: rgba(0, 255, 157, 0.48);
   box-shadow:
-    0 0 26px -6px rgba(0, 255, 157, 0.4),
-    0 0 6px -1px rgba(16, 185, 129, 0.25),
-    0 16px 38px -12px rgba(0, 0, 0, 0.88),
-    inset 0 1px 0 rgba(0, 255, 157, 0.26);
+    0 0 16px -6px rgba(0, 255, 157, 0.4),
+    0 10px 24px -12px rgba(0, 0, 0, 0.84),
+    inset 0 1px 0 rgba(0, 255, 157, 0.24);
 }
 
 [data-theme="neon"] .rb-column-done::before {
-  box-shadow: 0 0 16px rgba(0, 255, 157, 0.95), 0 0 32px rgba(0, 229, 255, 0.5);
+  box-shadow: 0 0 12px rgba(0, 255, 157, 0.85);
 }
 
 [data-theme="neon"] .rb-column-todo.rb-column-focused {
-  border-color: rgba(0, 240, 255, 0.85);
+  border-color: rgba(0, 240, 255, 0.88);
   box-shadow:
-    0 0 0 1.5px rgba(0, 240, 255, 0.8),
-    0 0 36px -4px rgba(0, 240, 255, 0.62),
-    0 16px 40px -12px rgba(0, 0, 0, 0.92),
-    inset 0 0 22px -12px rgba(0, 240, 255, 0.28);
+    0 0 0 1.5px rgba(0, 240, 255, 0.78),
+    0 0 20px -4px rgba(0, 240, 255, 0.55);
 }
 
 [data-theme="neon"] .rb-column-in_progress.rb-column-focused {
-  border-color: rgba(224, 64, 251, 0.88);
+  border-color: rgba(224, 64, 251, 0.9);
   box-shadow:
-    0 0 0 1.5px rgba(224, 64, 251, 0.82),
-    0 0 38px -4px rgba(224, 64, 251, 0.65),
-    0 16px 40px -12px rgba(0, 0, 0, 0.92),
-    inset 0 0 22px -12px rgba(224, 64, 251, 0.28);
+    0 0 0 1.5px rgba(224, 64, 251, 0.8),
+    0 0 20px -4px rgba(224, 64, 251, 0.58);
 }
 
 [data-theme="neon"] .rb-column-done.rb-column-focused {
-  border-color: rgba(0, 255, 157, 0.85);
+  border-color: rgba(0, 255, 157, 0.88);
   box-shadow:
-    0 0 0 1.5px rgba(0, 255, 157, 0.8),
-    0 0 36px -4px rgba(0, 255, 157, 0.6),
-    0 16px 40px -12px rgba(0, 0, 0, 0.92),
-    inset 0 0 22px -12px rgba(0, 255, 157, 0.28);
+    0 0 0 1.5px rgba(0, 255, 157, 0.78),
+    0 0 20px -4px rgba(0, 255, 157, 0.52);
 }
 
 /* Column header accent squares glow */
 [data-theme="neon"] .rb-column-todo .bg-slate-400 {
   background-color: #00f0ff;
-  box-shadow: 0 0 10px #00f0ff, 0 0 18px rgba(0, 240, 255, 0.7);
+  box-shadow: 0 0 8px #00f0ff;
 }
 
 [data-theme="neon"] .bg-amber-600 {
   background-color: #e040fb;
-  box-shadow: 0 0 10px #e040fb, 0 0 18px rgba(224, 64, 251, 0.72);
+  box-shadow: 0 0 8px #e040fb;
 }
 
 [data-theme="neon"] .rb-column-done .bg-emerald-700 {
   background-color: #00ff9d;
-  box-shadow: 0 0 10px #00ff9d, 0 0 18px rgba(0, 255, 157, 0.72);
+  box-shadow: 0 0 8px #00ff9d;
 }
 
-/* Neon glowing task cards */
+/* Neon glowing task cards (crisp dual-layer glow without wide paint spreads) */
 [data-theme="neon"] .rb-card {
-  background: linear-gradient(160deg, rgba(16, 26, 56, 0.94) 0%, rgba(8, 13, 30, 0.96) 100%);
+  background: linear-gradient(160deg, rgba(16, 26, 56, 0.97) 0%, rgba(8, 13, 30, 0.98) 100%);
 }
 
 [data-theme="neon"] .rb-card-todo {
-  border-color: rgba(0, 240, 255, 0.44);
+  border-color: rgba(0, 240, 255, 0.46);
   box-shadow:
-    0 0 16px -6px rgba(0, 240, 255, 0.42),
-    0 6px 18px -6px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(0, 240, 255, 0.16);
+    0 0 10px -5px rgba(0, 240, 255, 0.42),
+    0 4px 10px -6px rgba(0, 0, 0, 0.74);
 }
 
 [data-theme="neon"] .rb-card-todo:hover {
   border-color: rgba(0, 240, 255, 0.92);
   box-shadow:
-    0 0 26px -3px rgba(0, 240, 255, 0.68),
-    0 0 42px -12px rgba(56, 189, 248, 0.5),
-    0 12px 28px -8px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    0 0 16px -3px rgba(0, 240, 255, 0.62),
+    0 8px 16px -8px rgba(0, 0, 0, 0.85);
 }
 
 [data-theme="neon"] .rb-card-in_progress {
-  border-color: rgba(224, 64, 251, 0.48);
+  border-color: rgba(224, 64, 251, 0.5);
   box-shadow:
-    0 0 16px -6px rgba(224, 64, 251, 0.44),
-    0 6px 18px -6px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(224, 64, 251, 0.18);
+    0 0 10px -5px rgba(224, 64, 251, 0.44),
+    0 4px 10px -6px rgba(0, 0, 0, 0.74);
 }
 
 [data-theme="neon"] .rb-card-in_progress:hover {
   border-color: rgba(232, 121, 249, 0.95);
   box-shadow:
-    0 0 26px -3px rgba(224, 64, 251, 0.72),
-    0 0 46px -12px rgba(168, 85, 247, 0.55),
-    0 12px 28px -8px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    0 0 16px -3px rgba(224, 64, 251, 0.66),
+    0 8px 16px -8px rgba(0, 0, 0, 0.85);
 }
 
 [data-theme="neon"] .rb-card-done {
-  border-color: rgba(0, 255, 157, 0.44);
+  border-color: rgba(0, 255, 157, 0.46);
   box-shadow:
-    0 0 16px -6px rgba(0, 255, 157, 0.4),
-    0 6px 18px -6px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(0, 255, 157, 0.16);
+    0 0 10px -5px rgba(0, 255, 157, 0.4),
+    0 4px 10px -6px rgba(0, 0, 0, 0.74);
 }
 
 [data-theme="neon"] .rb-card-done:hover {
   border-color: rgba(0, 255, 157, 0.92);
   box-shadow:
-    0 0 26px -3px rgba(0, 255, 157, 0.66),
-    0 0 42px -12px rgba(0, 229, 255, 0.46),
-    0 12px 28px -8px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    0 0 16px -3px rgba(0, 255, 157, 0.62),
+    0 8px 16px -8px rgba(0, 0, 0, 0.85);
 }
 
 /* Blocked cards glow neon amber-gold */
 [data-theme="neon"] .rb-card.border-amber-300 {
-  border-color: rgba(255, 190, 11, 0.72);
+  border-color: rgba(255, 190, 11, 0.74);
   box-shadow:
-    0 0 20px -5px rgba(255, 190, 11, 0.52),
-    0 6px 18px -6px rgba(0, 0, 0, 0.82),
-    inset 0 1px 0 rgba(255, 190, 11, 0.22);
+    0 0 12px -4px rgba(255, 190, 11, 0.5),
+    0 4px 10px -6px rgba(0, 0, 0, 0.76);
 }
 
 [data-theme="neon"] .rb-card.border-amber-300:hover {
   border-color: rgba(255, 214, 70, 0.96);
   box-shadow:
-    0 0 28px -3px rgba(255, 190, 11, 0.78),
-    0 12px 28px -8px rgba(0, 0, 0, 0.9);
+    0 0 18px -3px rgba(255, 190, 11, 0.7),
+    0 8px 16px -8px rgba(0, 0, 0, 0.85);
 }
 
 /* Progress summary box & glowing emerald-cyan track */
@@ -723,19 +690,13 @@
 /* Glowing primary buttons & drop indicators */
 [data-theme="neon"] .bg-\[\#2563EB\] {
   background: linear-gradient(135deg, #00c8ff 0%, #3b82f6 50%, #c026d3 100%);
-  box-shadow:
-    0 0 18px -2px rgba(0, 200, 255, 0.7),
-    0 0 32px -8px rgba(224, 64, 251, 0.58),
-    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  box-shadow: 0 0 14px -3px rgba(0, 200, 255, 0.6);
 }
 
 [data-theme="neon"] .bg-\[\#2563EB\]:hover,
 [data-theme="neon"] .hover\:bg-\[\#1D4ED8\]:hover {
-  filter: brightness(1.12);
-  box-shadow:
-    0 0 26px 0 rgba(0, 240, 255, 0.85),
-    0 0 42px -6px rgba(224, 64, 251, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  background: linear-gradient(135deg, #22d8ff 0%, #5294ff 50%, #d946ef 100%);
+  box-shadow: 0 0 18px -2px rgba(0, 240, 255, 0.72);
 }
 
 [data-theme="neon"] .text-\[\#2563EB\],
@@ -1340,6 +1301,291 @@
   box-shadow:
     0 0 24px -8px rgba(0, 240, 255, 0.32),
     inset 0 1px 0 rgba(0, 240, 255, 0.16);
+}
+
+/* ============================================================
+   Theme tokens: Neon Daylight (bright neon-tinted light mode)
+   ============================================================ */
+[data-theme="neon-daylight"] {
+  color-scheme: light;
+  --rb-canvas-bg: #eef5ff;
+  --rb-canvas-image:
+    radial-gradient(960px 500px at 8% -4%, rgba(6, 182, 212, 0.16), transparent 60%),
+    radial-gradient(920px 520px at 52% -8%, rgba(217, 70, 239, 0.12), transparent 62%),
+    radial-gradient(840px 460px at 94% -2%, rgba(16, 185, 129, 0.14), transparent 58%);
+  --rb-text-primary: #0f172a;
+  --rb-column-bg: rgba(255, 255, 255, 0.88);
+  --rb-column-border: rgba(6, 182, 212, 0.28);
+  --rb-column-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.04),
+    0 12px 30px -14px rgba(8, 145, 178, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --rb-card-bg: rgba(255, 255, 255, 0.96);
+  --rb-card-shadow:
+    0 2px 4px rgba(15, 23, 42, 0.05),
+    0 8px 20px -10px rgba(8, 145, 178, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  --rb-card-hover-shadow:
+    0 6px 18px -6px rgba(8, 145, 178, 0.28),
+    0 0 0 1px rgba(6, 182, 212, 0.4),
+    0 0 22px -8px rgba(217, 70, 239, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  --rb-elevated-shadow:
+    0 22px 48px -16px rgba(8, 145, 178, 0.24),
+    0 6px 18px -8px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(6, 182, 212, 0.22);
+  --rb-col-top-todo: linear-gradient(90deg, #06b6d4, #2563eb);
+  --rb-col-top-ip: linear-gradient(90deg, #d946ef, #7c3aed);
+  --rb-col-top-done: linear-gradient(90deg, #10b981, #06b6d4);
+  --rb-col-top-height: 3.5px;
+}
+
+[data-theme="neon-daylight"] header {
+  background: #ffffff;
+  border-color: rgba(6, 182, 212, 0.32);
+  box-shadow: 0 4px 16px -12px rgba(8, 145, 178, 0.22);
+}
+
+[data-theme="neon-daylight"] .rb-column-todo {
+  border-color: rgba(6, 182, 212, 0.34);
+  box-shadow:
+    0 10px 28px -14px rgba(6, 182, 212, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+[data-theme="neon-daylight"] .rb-column-in_progress {
+  border-color: rgba(217, 70, 239, 0.32);
+  box-shadow:
+    0 10px 28px -14px rgba(217, 70, 239, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+[data-theme="neon-daylight"] .rb-column-done {
+  border-color: rgba(16, 185, 129, 0.34);
+  box-shadow:
+    0 10px 28px -14px rgba(16, 185, 129, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+[data-theme="neon-daylight"] .rb-card-todo {
+  border-color: rgba(6, 182, 212, 0.28);
+}
+
+[data-theme="neon-daylight"] .rb-card-in_progress {
+  border-color: rgba(217, 70, 239, 0.28);
+}
+
+[data-theme="neon-daylight"] .rb-card-done {
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+[data-theme="neon-daylight"] .rb-column-focused {
+  box-shadow:
+    0 0 0 2px rgba(6, 182, 212, 0.58),
+    0 0 24px -8px rgba(6, 182, 212, 0.38),
+    var(--rb-column-shadow);
+}
+
+[data-theme="neon-daylight"] .sb-widget-board {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.98) 0%, rgba(238, 246, 255, 0.96) 100%);
+  border: 1.5px solid rgba(6, 182, 212, 0.45);
+  box-shadow:
+    0 0 24px -8px rgba(6, 182, 212, 0.35),
+    0 18px 36px -14px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+[data-theme="neon-daylight"] .sb-widget-tile-todo,
+[data-theme="neon-daylight"] .sb-widget-chip-todo {
+  background: rgba(6, 182, 212, 0.11);
+  color: #0e7490;
+  border: 1px solid rgba(6, 182, 212, 0.38);
+}
+
+[data-theme="neon-daylight"] .sb-widget-tile-pending,
+[data-theme="neon-daylight"] .sb-widget-chip-pending {
+  background: rgba(217, 70, 239, 0.1);
+  color: #a21caf;
+  border: 1px solid rgba(217, 70, 239, 0.36);
+}
+
+[data-theme="neon-daylight"] .sb-widget-tile-done,
+[data-theme="neon-daylight"] .sb-widget-chip-done {
+  background: rgba(16, 185, 129, 0.11);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.36);
+}
+
+[data-theme="neon-daylight"] .sb-widget-progress-fill {
+  background: linear-gradient(90deg, #06b6d4, #c026d3, #10b981);
+}
+
+[data-theme="neon-daylight"] .sb-widget-plus-btn,
+[data-theme="neon-daylight"] .sb-widget-open-btn {
+  background: linear-gradient(135deg, #0891b2 0%, #2563eb 55%, #c026d3 100%);
+  color: #ffffff;
+  border: 1px solid rgba(8, 145, 178, 0.5);
+  box-shadow: 0 6px 18px -6px rgba(8, 145, 178, 0.45);
+}
+
+[data-theme="neon-daylight"] .sb-widget-label-todo {
+  color: #0e7490;
+}
+
+[data-theme="neon-daylight"] .sb-widget-label-pending {
+  color: #a21caf;
+}
+
+[data-theme="neon-daylight"] .sb-widget-label-done {
+  color: #047857;
+}
+
+[data-theme="neon-daylight"] .sb-mobile-nav,
+[data-theme="classic"] .sb-mobile-nav,
+[data-theme="studio"] .sb-mobile-nav {
+  background: #ffffff;
+  border-top: 1px solid rgba(148, 163, 184, 0.32);
+}
+
+[data-theme="neon"] .sb-mobile-nav {
+  background: #060c1c;
+  border-top: 1px solid rgba(0, 240, 255, 0.36);
+  box-shadow: 0 -6px 18px -12px rgba(0, 240, 255, 0.32);
+}
+
+[data-theme="spatial"] .sb-mobile-nav {
+  background: #0b1222;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+/* CalendarView theme-aware surfaces & chips */
+.sb-calendar-shell {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.sb-calendar-weekdays {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #64748b;
+}
+
+.sb-calendar-cell {
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.sb-calendar-cell:nth-child(7n) {
+  border-right: none;
+}
+
+.sb-calendar-cell-active {
+  background: #ffffff;
+}
+
+.sb-calendar-cell-muted {
+  background: #f8fafc;
+  opacity: 0.72;
+}
+
+.sb-calendar-chip-todo {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e3a8a;
+}
+
+.sb-calendar-chip-in_progress {
+  background: #fdf4ff;
+  border-color: #f0abfc;
+  color: #86198f;
+}
+
+.sb-calendar-chip-done {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+  text-decoration: line-through;
+  opacity: 0.82;
+}
+
+[data-theme="neon"] .sb-calendar-shell,
+[data-theme="spatial"] .sb-calendar-shell {
+  background: rgba(8, 14, 30, 0.88);
+  border-color: rgba(0, 240, 255, 0.28);
+  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="neon"] .sb-calendar-weekdays,
+[data-theme="spatial"] .sb-calendar-weekdays {
+  background: rgba(12, 22, 46, 0.96);
+  border-color: rgba(0, 240, 255, 0.22);
+  color: #7dd3fc;
+}
+
+[data-theme="neon"] .sb-calendar-cell,
+[data-theme="spatial"] .sb-calendar-cell {
+  border-right: 1px solid rgba(56, 189, 248, 0.14);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+}
+
+[data-theme="neon"] .sb-calendar-cell-active,
+[data-theme="spatial"] .sb-calendar-cell-active {
+  background: rgba(8, 14, 30, 0.78);
+}
+
+[data-theme="neon"] .sb-calendar-cell-muted,
+[data-theme="spatial"] .sb-calendar-cell-muted {
+  background: rgba(4, 8, 20, 0.88);
+  opacity: 0.62;
+}
+
+[data-theme="neon"] .sb-calendar-chip-todo,
+[data-theme="spatial"] .sb-calendar-chip-todo {
+  background: rgba(0, 240, 255, 0.14);
+  border-color: rgba(0, 240, 255, 0.52);
+  color: #a5f3fc;
+}
+
+[data-theme="neon"] .sb-calendar-chip-in_progress,
+[data-theme="spatial"] .sb-calendar-chip-in_progress {
+  background: rgba(224, 64, 251, 0.16);
+  border-color: rgba(224, 64, 251, 0.56);
+  color: #f5d0fe;
+}
+
+[data-theme="neon"] .sb-calendar-chip-done,
+[data-theme="spatial"] .sb-calendar-chip-done {
+  background: rgba(0, 255, 157, 0.12);
+  border-color: rgba(0, 255, 157, 0.45);
+  color: #a7f3d0;
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+[data-theme="neon-daylight"] .sb-calendar-shell {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(6, 182, 212, 0.34);
+  box-shadow: 0 14px 32px -16px rgba(8, 145, 178, 0.22);
+}
+
+[data-theme="neon-daylight"] .sb-calendar-weekdays {
+  background: rgba(236, 248, 255, 0.9);
+  border-color: rgba(6, 182, 212, 0.24);
+  color: #0e7490;
+}
+
+[data-theme="neon-daylight"] .sb-calendar-cell {
+  border-right: 1px solid rgba(6, 182, 212, 0.16);
+  border-bottom: 1px solid rgba(6, 182, 212, 0.16);
+}
+
+[data-theme="neon-daylight"] .sb-calendar-cell-active {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+[data-theme="neon-daylight"] .sb-calendar-cell-muted {
+  background: rgba(240, 249, 255, 0.72);
+  opacity: 0.76;
 }
 
 /* Reduced motion compliance */

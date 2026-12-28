@@ -4,20 +4,29 @@ import type { BoardTask } from '../types/board';
 import {
   BOARD_THEMES,
   formatTaskClipboardText,
+  isDarkTheme,
   isValidBoardTheme,
   readStoredTheme,
+  toggleDayNightTheme,
 } from './theme';
 
 test('isValidBoardTheme accepts only known theme identifiers', () => {
   assert.equal(isValidBoardTheme('neon'), true);
+  assert.equal(isValidBoardTheme('neon-daylight'), true);
   assert.equal(isValidBoardTheme('classic'), true);
   assert.equal(isValidBoardTheme('studio'), true);
   assert.equal(isValidBoardTheme('spatial'), true);
   assert.equal(isValidBoardTheme('cyber'), false);
   assert.equal(isValidBoardTheme(null), false);
-  assert.equal(BOARD_THEMES.length, 4);
+  assert.equal(BOARD_THEMES.length, 5);
   assert.equal(BOARD_THEMES[0].id, 'neon');
   assert.equal(readStoredTheme(), 'neon');
+  assert.equal(isDarkTheme('neon'), true);
+  assert.equal(isDarkTheme('neon-daylight'), false);
+  assert.equal(toggleDayNightTheme('neon'), 'neon-daylight');
+  assert.equal(toggleDayNightTheme('neon-daylight'), 'neon');
+  assert.equal(toggleDayNightTheme('spatial'), 'studio');
+  assert.equal(toggleDayNightTheme('studio'), 'spatial');
 });
 
 test('formatTaskClipboardText formats task details, blockers, and subtasks cleanly', () => {

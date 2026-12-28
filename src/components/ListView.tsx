@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   Archive,
   ArchiveRestore,
+  Check,
   ChevronDown,
   ChevronRight,
   ListChecks,
@@ -20,6 +21,9 @@ interface ListViewProps {
   tasks: BoardTask[];
   archivedTasks: BoardTask[];
   isFilteredEmpty: boolean;
+  selectedTaskIds?: Set<string>;
+  onToggleSelectTask?: (taskId: string) => void;
+  onToggleSelectAll?: (taskIds: string[]) => void;
   onOpenDetail: (task: BoardTask) => void;
   onChangeStatus: (taskId: string, targetStatus: TaskStatus) => void;
   onToggleArchive: (task: BoardTask, archived: boolean) => void;
@@ -35,11 +39,16 @@ export function ListView({
   tasks,
   archivedTasks,
   isFilteredEmpty,
+  selectedTaskIds,
+  onToggleSelectTask,
+  onToggleSelectAll,
   onOpenDetail,
   onChangeStatus,
   onToggleArchive,
 }: ListViewProps) {
   const [showArchive, setShowArchive] = useState(false);
+  const allSelected =
+    tasks.length > 0 && tasks.every((t) => selectedTaskIds?.has(t.id) ?? false);
 
   return (
     <section aria-label="Task list view" className="space-y-4">
@@ -59,7 +68,25 @@ export function ListView({
           <table className="w-full text-left border-collapse min-w-[720px]">
             <thead>
               <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
-                <th className="py-3 pl-5 pr-4">Task</th>
+                {onToggleSelectTask && (
+                  <th className="py-3 pl-4 pr-1 w-9">
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={allSelected}
+                      aria-label="Select all visible tasks"
+                      onClick={() => onToggleSelectAll?.(tasks.map((t) => t.id))}
+                      className={`inline-flex h-4 w-4 items-center justify-center rounded border transition-colors cursor-pointer ${
+                        allSelected
+                          ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                          : 'border-slate-300 bg-white hover:border-[#2563EB]'
+                      }`}
+                    >
+                      {allSelected && <Check className="h-2.5 w-2.5" aria-hidden="true" />}
+                    </button>
+                  </th>
+                )}
+                <th className={`py-3 pr-4 ${onToggleSelectTask ? 'pl-2' : 'pl-5'}`}>Task</th>
                 <th className="py-3 px-3">Status</th>
                 <th className="py-3 px-3">Priority</th>
                 <th className="py-3 px-3">Area</th>
@@ -74,12 +101,33 @@ export function ListView({
                 const sub = getSubtaskProgress(task.subtasks ?? []);
                 const overdue = isOverdue(task.dueDate, task.status);
                 const dueLabel = formatShortDueDate(task.dueDate);
+                const isSelected = selectedTaskIds?.has(task.id) ?? false;
                 return (
                   <tr
                     key={task.id}
-                    className="hover:bg-slate-50/80 transition-colors"
+                    className={`transition-colors ${
+                      isSelected ? 'bg-blue-50/40' : 'hover:bg-slate-50/80'
+                    }`}
                   >
-                    <td className="py-2.5 pl-5 pr-4 max-w-sm">
+                    {onToggleSelectTask && (
+                      <td className="py-2.5 pl-4 pr-1 w-9">
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={isSelected}
+                          aria-label={`Select "${task.title}"`}
+                          onClick={() => onToggleSelectTask(task.id)}
+                          className={`inline-flex h-4 w-4 items-center justify-center rounded border transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                              : 'border-slate-300 bg-white hover:border-[#2563EB]'
+                          }`}
+                        >
+                          {isSelected && <Check className="h-2.5 w-2.5" aria-hidden="true" />}
+                        </button>
+                      </td>
+                    )}
+                    <td className={`py-2.5 pr-4 max-w-sm ${onToggleSelectTask ? 'pl-2' : 'pl-5'}`}>
                       <button
                         type="button"
                         onClick={() => onOpenDetail(task)}

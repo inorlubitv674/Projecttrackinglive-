@@ -35,6 +35,12 @@ interface BoardColumnProps {
   onFocusColumn?: (status: TaskStatus) => void;
   composerSignal?: number;
   columnIndex?: number;
+  selectedTaskIds?: Set<string>;
+  onToggleSelectTask?: (taskId: string) => void;
+  onInlineUpdateTask?: (
+    task: BoardTask,
+    patch: { title?: string; dueDate?: string }
+  ) => Promise<void> | void;
   onCreateTask: (input: {
     title: string;
     status: TaskStatus;
@@ -49,11 +55,9 @@ const COLUMN_ACCENT_BAR: Record<TaskStatus, string> = {
   done: 'bg-emerald-700',
 };
 
-const CARD_SPRING = {
-  type: 'spring' as const,
-  stiffness: 420,
-  damping: 34,
-  mass: 0.85,
+const CARD_TRANSITION = {
+  duration: 0.14,
+  ease: [0.22, 1, 0.36, 1] as const,
 };
 
 export function BoardColumn({
@@ -85,6 +89,9 @@ export function BoardColumn({
   onFocusColumn,
   composerSignal = 0,
   columnIndex,
+  selectedTaskIds,
+  onToggleSelectTask,
+  onInlineUpdateTask,
   onCreateTask,
 }: BoardColumnProps) {
   const [isAdding, setIsAdding] = useState(false);
@@ -145,7 +152,7 @@ export function BoardColumn({
       onDragOver={(e) => onColumnDragOver(column.id, e)}
       onDragLeave={() => onColumnDragLeave(column.id)}
       onDrop={(e) => onColumnDrop(column.id, e)}
-      className={`group/col rb-column rb-column-${column.id} flex h-full min-h-[440px] flex-col rounded-2xl p-3.5 ${
+      className={`group/col rb-column rb-column-${column.id} flex h-full min-h-[440px] flex-col rounded-2xl p-3.5 focus:outline-none ${
         isFocused ? 'rb-column-focused' : ''
       } ${
         isColumnDragOver
@@ -218,15 +225,14 @@ export function BoardColumn({
 
       {/* Cards stack */}
       <div className="relative flex flex-1 flex-col gap-2">
-        <AnimatePresence mode="popLayout" initial={false}>
+        <AnimatePresence initial={false}>
           {tasks.length === 0 ? (
             <motion.div
               key={`empty-${column.id}`}
-              layout
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.18, ease: 'easeOut' }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.12, ease: 'easeOut' }}
               className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300/90 px-4 py-10 text-center"
             >
               <p className="text-xs font-medium text-slate-600">
@@ -242,23 +248,20 @@ export function BoardColumn({
             tasks.map((task) => (
               <motion.div
                 key={task.id}
-                layout
-                layoutId={`task-card-${task.id}`}
-                initial={{ opacity: 0, y: 10, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6, scale: 0.95, transition: { duration: 0.15, ease: 'easeIn' } }}
-                transition={{
-                  layout: CARD_SPRING,
-                  opacity: { duration: 0.18, ease: 'easeOut' },
-                  y: { duration: 0.2, ease: 'easeOut' },
-                  scale: { duration: 0.18, ease: 'easeOut' },
-                }}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, transition: { duration: 0.08 } }}
+                transition={CARD_TRANSITION}
                 className={draggedTaskId === task.id ? 'relative z-20' : 'relative z-0'}
               >
                 <TaskCard
                   task={task}
                   isDragging={draggedTaskId === task.id}
                   isDropTargetBefore={dropTargetTaskId === task.id && draggedTaskId !== task.id}
+                  isSelected={selectedTaskIds?.has(task.id) ?? false}
+                  hasAnySelection={(selectedTaskIds?.size ?? 0) > 0}
+                  onToggleSelect={onToggleSelectTask}
+                  onInlineUpdate={onInlineUpdateTask}
                   onDragStart={onCardDragStart}
                   onDragEnd={onCardDragEnd}
                   onDragOverCard={onCardDragOver}

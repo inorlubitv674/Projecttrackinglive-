@@ -149,6 +149,9 @@ export function subscribeUserBoardRefs(
   return onSnapshot(
     q,
     (snap) => {
+      // Wait for server acknowledgement so creating a board does not trigger
+      // fetchBoard() before the atomic writeBatch has committed on Firestore.
+      if (snap.metadata.hasPendingWrites) return;
       const refs: BoardRef[] = snap.docs.map((d) => {
         const data = d.data();
         return {

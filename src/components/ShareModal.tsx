@@ -14,6 +14,8 @@ interface ShareModalProps {
   onClose: () => void;
   onUpdateLinkAccess: (access: LinkAccess) => Promise<void> | void;
   onSignIn: () => void;
+  signingIn?: boolean;
+  authError?: string | null;
   onRegenerateLink?: () => void;
   onSimulateTeammateUpdate?: () => void;
 }
@@ -29,6 +31,8 @@ export function ShareModal({
   onClose,
   onUpdateLinkAccess,
   onSignIn,
+  signingIn = false,
+  authError = null,
   onRegenerateLink,
   onSimulateTeammateUpdate,
 }: ShareModalProps) {
@@ -122,16 +126,22 @@ export function ShareModal({
                 Open this unique link in another browser tab to update tasks together in real time, or{' '}
                 <button
                   type="button"
-                  onClick={() => {
-                    onClose();
-                    onSignIn();
-                  }}
-                  className="font-semibold text-[#2563EB] hover:underline cursor-pointer"
+                  disabled={signingIn}
+                  onClick={onSignIn}
+                  className="font-semibold text-[#2563EB] hover:underline disabled:opacity-60 cursor-pointer"
                 >
-                  sign in with Google
+                  {signingIn ? 'signing in...' : 'sign in with Google'}
                 </button>{' '}
                 for cloud sync across devices.
               </p>
+              {authError && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-2 text-[11px] font-medium text-red-700"
+                >
+                  {authError}
+                </p>
+              )}
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 {onSimulateTeammateUpdate && (
                   <button

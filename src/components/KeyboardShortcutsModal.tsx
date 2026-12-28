@@ -16,10 +16,12 @@ const SHORTCUT_GROUPS: { title: string; items: ShortcutRow[] }[] = [
   {
     title: 'Actions & Clipboard',
     items: [
+      { keys: ['Ctrl', 'K'], label: 'Open command palette & quick search' },
       { keys: ['N'], label: 'New task in focused column' },
       { keys: ['/'], label: 'Focus search & filter bar' },
       { keys: ['V'], label: 'Paste copied task into focused column' },
       { keys: ['S'], label: 'Open share & link modal' },
+      { keys: ['D'], label: 'Toggle Day / Night neon mode' },
       { keys: [','], label: 'Open board settings & themes' },
     ],
   },
@@ -31,8 +33,10 @@ const SHORTCUT_GROUPS: { title: string; items: ShortcutRow[] }[] = [
       { keys: ['3'], label: 'Focus Done column' },
       { keys: ['B'], label: 'Switch to Board view' },
       { keys: ['L'], label: 'Switch to List view' },
+      { keys: ['C'], label: 'Switch to Calendar view' },
       { keys: ['A'], label: 'Switch to Activity view' },
       { keys: ['M'], label: 'Switch to Members view' },
+      { keys: ['W'], label: 'Switch to Widget preview' },
     ],
   },
   {
